@@ -1,0 +1,93 @@
+type Siswa {
+  id_siswa: ID!
+  nis: String!
+  nama: String!
+  id_kelas: Int!
+  id_jurusan: Int!
+  jenis_kelamin: String
+  tanggal_lahir: Date
+  created_at: DateTime
+  updated_at: DateTime
+  deleted_at: DateTime
+}
+
+"Input untuk create"
+input CreateSiswaInput {
+  nis: String!
+  nama: String!
+  id_kelas: Int!
+  id_jurusan: Int!
+  jenis_kelamin: String!
+  tanggal_lahir: Date
+}
+
+"Input untuk update"
+input UpdateSiswaInput {
+  id_siswa: ID!
+  nis: String
+  nama: String
+  id_kelas: Int
+  id_jurusan: Int
+  jenis_kelamin: String
+  tanggal_lahir: Date
+}
+
+
+"Info pagination"
+type PageInfo {
+  hasMorePages: Boolean!
+  currentPage: Int!
+  lastPage: Int!
+  perPage: Int!
+  total: Int!
+}
+
+"Wrapper untuk hasil pagination"
+type SiswaPaginator {
+  data: [Siswa!]!
+  paginatorInfo: PageInfo!
+}
+
+extend type Query {
+  "Query semua data (tanpa pagination)"
+   allSiswa: [Siswa!]!
+    @all(model: "App\\Models\\Siswa\\Siswa")
+
+"Query siswa dengan pagination + search by nama"
+  allSiswaPaginate(
+    search: String
+    first: Int
+    page: Int
+  ): SiswaPaginator
+    @field(resolver: "App\\GraphQL\\Siswa\\Queries\\SiswaQuery@all")
+
+  "Ambil detail siswa by ID"
+  siswa(id_siswa: ID! @eq(key: "id_siswa")): Siswa
+    @find(model: "App\\Models\\Siswa\\Siswa")
+
+   "Cari siswa by nama (LIKE)"
+  siswaByNama(nama: String! @where(operator: "like", key: "nama")): [Siswa!]!
+    @all(model: "App\\Models\\Siswa\\Siswa")
+}
+
+extend type Mutation {
+   "Tambah siswa baru"
+  createSiswa(input: CreateSiswaInput! @spread): Siswa
+    @create(model: "App\\Models\\Siswa\\Siswa") 
+
+  "Update siswa"
+  updateSiswa(input: UpdateSiswaInput! @spread): Siswa
+    @update(model: "App\\Models\\Siswa\\Siswa")
+
+  "Soft delete siswa"
+  deleteSiswa(id_siswa: ID! @eq(key: "id_siswa")): Siswa
+    @delete(model: "App\\Models\\Siswa\\Siswa")
+
+  "Restore siswa yang dihapus (soft delete)"
+  restoreSiswa(id_siswa: ID!): Siswa
+    @field(resolver: "App\\GraphQL\\Siswa\\Mutations\\SiswaMutation@restore")
+
+  "Delete permanent siswa"
+  forceDeleteSiswa(id_siswa: ID!): Siswa
+    @field(resolver: "App\\GraphQL\\Siswa\\Mutations\\SiswaMutation@forceDelete")
+}

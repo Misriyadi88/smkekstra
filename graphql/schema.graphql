@@ -1,0 +1,8 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar Date @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\Date")
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+#import jurusan/schema.graphql
+#import kelas/schema.graphql
+#import siswa/schema.graphql
+#import ekstrakurikuler/schema.graphql

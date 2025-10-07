@@ -1,0 +1,77 @@
+type Jurusan {
+  id_jurusan: ID!
+  nama_jurusan: String!
+  created_at: DateTime
+  updated_at: DateTime
+  deleted_at: DateTime
+}
+
+"Input untuk create"
+input CreateJurusanInput {
+  nama_jurusan: String!
+}
+
+"Input untuk update"
+input UpdateJurusanInput {
+  id_jurusan: ID!
+  nama_jurusan: String
+}
+
+"Info pagination"
+type PageInfo {
+  hasMorePages: Boolean!
+  currentPage: Int!
+  lastPage: Int!
+  perPage: Int!
+  total: Int!
+}
+
+"Wrapper untuk hasil pagination"
+type JurusanPaginator {
+  data: [Jurusan!]!
+  paginatorInfo: PageInfo!
+}
+
+extend type Query {
+  "Query semua data (tanpa pagination)"
+  allJurusan: [Jurusan!]!
+    @all(model: "App\\Models\\Jurusan\\Jurusan") 
+
+  "Query dengan pagination + search"
+  allJurusanPaginate(
+    search: String
+    first: Int
+    page: Int
+  ): JurusanPaginator
+    @field(resolver: "App\\GraphQL\\Jurusan\\Queries\\JurusanQuery@all")
+
+  "Query by ID"
+  jurusan(id_jurusan: ID! @eq(key: "id_jurusan")): Jurusan
+    @find(model: "App\\Models\\Jurusan\\Jurusan") 
+
+  "Query by Nama (LIKE)"
+  jurusanByNama(nama_jurusan: String! @where(operator: "like", key: "nama_jurusan")): [Jurusan!]!
+    @all(model: "App\\Models\\Jurusan\\Jurusan") 
+}
+
+extend type Mutation {
+  "Tambah jurusan"
+  createJurusan(input: CreateJurusanInput! @spread): Jurusan
+    @create(model: "App\\Models\\Jurusan\\Jurusan") 
+
+  "Update jurusan"
+  updateJurusan(input: UpdateJurusanInput! @spread): Jurusan
+    @update(model: "App\\Models\\Jurusan\\Jurusan") 
+
+  "Soft delete jurusan"
+  deleteJurusan(id_jurusan: ID! @eq(key: "id_jurusan")): Jurusan
+    @delete(model: "App\\Models\\Jurusan\\Jurusan") 
+
+  "Restore data jurusan yang sudah soft delete"
+   restoreJurusan(id_jurusan: ID!): Jurusan
+    @field(resolver: "App\\GraphQL\\Jurusan\\Mutations\\JurusanMutation@restore")
+
+  "Hapus permanen jurusan (force delete)"
+   forceDeleteJurusan(id_jurusan: ID!): Jurusan
+     @field(resolver: "App\\GraphQL\\Jurusan\\Mutations\\JurusanMutation@forceDelete")
+}
